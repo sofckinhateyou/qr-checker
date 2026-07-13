@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>QR Checker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div id="title">🛡️ QR Checker</div>
+    <button id="closeBtn" style="display: none;">Закрыть (не используется)</button> <!-- Кнопка закрытия не нужна -->
+  </header>
+
+  <div class="wrap">
+    <input
+      id="manualInput"
+      type="text"
+      placeholder="Нажмите сюда и используйте сканер"
+      autofocus
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <div id="hint">
+      Поддерживается: <b>64-символьный hex-хэш</b> или URL с параметром <code>hash</code>.
+    </div>
+
+    <div id="result" class="neutral">
+      <div class="big">Ожидаю сканирование…</div>
+      <div class="sub">Наведите сканер на QR или вставьте хэш вручную</div>
+    </div>
+
+    <details style="width:100%;"><summary>Показать технические детали</summary>
+      <div id="raw" class="raw"></div>
+    </details>
+  </div>
+
+  <!-- Добавьте кнопку для запуска сканера -->
+  <button id="startScannerBtn">Сканировать QR-код</button>
+  <!-- Добавьте элементы для отображения видеопотока -->
+  <video id="video" playsinline style="display: none;"></video>
+  <canvas id="canvas" style="display: none;"></canvas> <!-- Для захвата кадра -->
+
+
+  <footer>Enter — проверить · F11 — полноэкранный режим · Esc — очистить</footer>
+
+    <!-- Подключаем библиотеку jsQR -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <!-- Подключаем ваш основной скрипт -->
+   <script src="qr-scanner.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

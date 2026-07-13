@@ -1,0 +1,20 @@
+# SSL-ключи и сертификаты — НЕ коммитить!
+cert.pem
+key.pem
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

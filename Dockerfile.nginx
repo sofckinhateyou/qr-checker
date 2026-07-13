@@ -1,0 +1,17 @@
+# Dockerfile.nginx
+FROM nginx:alpine
+
+# Копируем конфигурацию nginx
+COPY nginx-ssl.conf /etc/nginx/nginx.conf
+
+# Создаём папку для сертификатов
+RUN mkdir -p /etc/nginx/ssl
+
+# Копируем SSL-сертификаты
+COPY cert.pem key.pem /etc/nginx/ssl/
+
+# Копируем статические файлы внутрь контейнера
+COPY static/ /usr/share/nginx/html/
+
+# Открываем порт 80 (внутри контейнера), который теперь будет HTTPS
+EXPOSE 80

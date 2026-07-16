@@ -92,10 +92,8 @@ function buildPassChips(d) {
     });
   }
 
-  // fallback на старое поле target
-  if (holders.length === 0 && innerPayload.target) {
-    holders.push(String(innerPayload.target).trim());
-  }
+  // Поле target намеренно не отображаем (решение от 2026-07-16):
+  // в нём приходит сырой многострочный список ФИО, для показа используем только holders.
 
   if (holders.length > 0) {
     // Список получателей может быть очень длинным — выводим в скроллируемом блоке

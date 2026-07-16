@@ -131,6 +131,7 @@ header{
   max-height:clamp(100px,18vh,180px);
   overflow-y:auto;
   text-align:left;
+  white-space:pre-line; /* \r\n в данных (список ФИО, инв. номера) → перенос строки */
   border-radius:20px;
   font-size:clamp(15px,1.4vw,20px);
   font-weight:600;

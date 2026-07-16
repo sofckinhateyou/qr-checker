@@ -74,10 +74,10 @@ function buildPassChips(d) {
   // Извлекаем вложенный payload из payload (если он есть)
   const innerPayload = d.payload?.payload || d.payload || {};
 
-  // 1) КАТЕГОРИЯ / ИНИЦИАТОР
+  // 1) ФИО (из whoPass) / ИНИЦИАТОР
   if (innerPayload.whoPass) {
-    // Категория может содержать длинный список ФИО — выводим в скроллируемом блоке
-    chips.push({ text: "👥 Категория: " + innerPayload.whoPass, scroll: true });
+    // whoPass содержит список ФИО (может быть многострочным) — скроллируемый блок
+    chips.push({ text: "👥 ФИО: " + innerPayload.whoPass, scroll: true });
   }
   if (innerPayload.initiator) {
     chips.push("👤 Инициатор: " + innerPayload.initiator);
@@ -111,6 +111,18 @@ function buildPassChips(d) {
     chips.push("🏢 Здание: " + innerPayload.building);
   }
 
+  // Инвентарные номера техники: метод отдаёт их в data.inventoryNumbers,
+  // на всякий случай смотрим и во вложенном payload.
+  const inventory = innerPayload.inventoryNumbers || d.inventoryNumbers || "";
+  if (inventory) {
+    const invStr = String(inventory).trim();
+    if (invStr) {
+      // Длинный/многострочный список — в скроллируемый блок, короткий — обычный чип
+      const isLong = /\r|\n/.test(invStr) || invStr.length > 80;
+      chips.push({ text: "🔢 Инвентарные номера: " + invStr, scroll: isLong });
+    }
+  }
+
   // 4) Период действия (берём сначала из innerPayload, потом из самого d на всякий случай)
   const validFrom = innerPayload.validFrom || d.validFrom || "";
   const validTo   = innerPayload.validTo   || d.validTo   || "";
@@ -123,13 +135,8 @@ function buildPassChips(d) {
     );
   }
 
-  // 5) Служебная информация (из самого d)
-  if (d.elementId) {
-    chips.push("🗂 Элемент: " + d.elementId);
-  }
-  if (d.hash) {
-    chips.push("🔑 Hash: " + String(d.hash).slice(0,16) + "…");
-  }
+  // Служебные поля elementId и hash намеренно не отображаем (решение от 2026-07-16) —
+  // они остаются доступны в блоке «Показать технические детали».
 
   return chips;
 }

@@ -74,11 +74,26 @@ function buildPassChips(d) {
   // Извлекаем вложенный payload из payload (если он есть)
   const innerPayload = d.payload?.payload || d.payload || {};
 
+  
+  // Период действия — сразу после ФИО (берём из innerPayload, потом из d на всякий случай)
+  const validFrom = innerPayload.validFrom || d.validFrom || "";
+  const validTo   = innerPayload.validTo   || d.validTo   || "";
+
+  if (validFrom || validTo) {
+    chips.push(
+      "🕒 Действует: " +
+      (validFrom ? "с " + validFrom : "") +
+      (validTo   ? " по " + validTo   : "")
+    );
+  }
+
   // 1) ФИО (из whoPass) / ИНИЦИАТОР
   if (innerPayload.whoPass) {
     // whoPass содержит список ФИО (может быть многострочным) — скроллируемый блок
     chips.push({ text: "👥 ФИО: " + innerPayload.whoPass, scroll: true });
   }
+
+  
   if (innerPayload.initiator) {
     chips.push("👤 Инициатор: " + innerPayload.initiator);
   }
@@ -121,18 +136,6 @@ function buildPassChips(d) {
       const isLong = /\r|\n/.test(invStr) || invStr.length > 80;
       chips.push({ text: "🔢 Инвентарные номера: " + invStr, scroll: isLong });
     }
-  }
-
-  // 4) Период действия (берём сначала из innerPayload, потом из самого d на всякий случай)
-  const validFrom = innerPayload.validFrom || d.validFrom || "";
-  const validTo   = innerPayload.validTo   || d.validTo   || "";
-
-  if (validFrom || validTo) {
-    chips.push(
-      "🕒 Действует: " +
-      (validFrom ? "с " + validFrom : "") +
-      (validTo   ? " по " + validTo   : "")
-    );
   }
 
   // Служебные поля elementId и hash намеренно не отображаем (решение от 2026-07-16) —

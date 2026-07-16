@@ -265,7 +265,6 @@ document.addEventListener('DOMContentLoaded', (event) => {
   }
 
   const $input = document.getElementById("manualInput");
-  const $close = document.getElementById("closeBtn"); // Кнопка не используется, но можно оставить
 
   // Кнопка "Обновить" — полная перезагрузка страницы
   const $reload = document.getElementById("reloadBtn");

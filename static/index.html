@@ -7,20 +7,18 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div id="title">🛡️ QR Checker</div>
-    <button id="reloadBtn" title="Перезагрузить страницу">🔄 Обновить</button>
-  </header>
-
   <div class="wrap">
-    <input
-      id="manualInput"
-      type="text"
-      placeholder="Нажмите сюда и используйте сканер"
-      autofocus
-      autocomplete="off"
-      spellcheck="false"
-    />
+    <div class="input-row">
+      <input
+        id="manualInput"
+        type="text"
+        placeholder="Нажмите сюда и используйте сканер"
+        autofocus
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button id="reloadBtn" title="Перезагрузить страницу">🔄<span class="btn-label"> Обновить</span></button>
+    </div>
     <div id="hint">
       Поддерживается: <b>64-символьный hex-хэш</b> или URL с параметром <code>hash</code>.
     </div>

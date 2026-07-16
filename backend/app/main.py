@@ -5,12 +5,12 @@ from .api import router # или from app.api import router
 
 app = FastAPI(title="QR Checker Backend")
 
-# --- Настройка CORS для HTTPS фронтенда ---
+# --- Настройка CORS ---
+# При относительном пути /validate запрос идёт через nginx с того же origin,
+# поэтому CORS фактически не задействуется. Оставляем на случай прямых обращений.
 app.add_middleware(
     CORSMiddleware,
-    # Разрешаем HTTPS-адрес фронтенда
-    allow_origins=["https://192.168.21.170:8080"], # Замените на ваш фактический адрес
-    # Или, более рискованно, ["*"], но только для тестирования!
+    allow_origins=["https://192.168.21.170"],  # Адрес фронтенда (без порта, HTTPS на 443)
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

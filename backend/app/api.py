@@ -11,8 +11,19 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-# --- Настройки (теперь используем данные вебхука) ---
+# --- Настройки вебхука Bitrix24 (из переменных окружения, см. .env) ---
+HOOK_BASE_URL = os.getenv("BITRIX24_HOOK_BASE_URL", "https://lk.tgmu.ru")
+USER_ID = os.getenv("BITRIX24_USER_ID")
+WEBHOOK_KEY = os.getenv("BITRIX24_WEBHOOK_KEY")
+METHOD = os.getenv("BITRIX24_METHOD", "pass.validate")
 
+# Проверяем обязательные переменные при старте — лучше упасть сразу
+# с понятной ошибкой, чем получать 500 на каждом запросе.
+if not USER_ID or not WEBHOOK_KEY:
+    raise RuntimeError(
+        "Не заданы переменные окружения BITRIX24_USER_ID и/или BITRIX24_WEBHOOK_KEY. "
+        "Проверьте файл .env и секцию env_file в docker-compose.yml."
+    )
 
 async def call_bitrix24_webhook_api(method: str, user_id: str, webhook_key: str, params: Dict[str, Any]) -> Dict[str, Any]:
     """

@@ -5,10 +5,8 @@ services:
     build:
       context: . # Контекст - корень проекта
       dockerfile: ./backend/Dockerfile # Указываем путь к Dockerfile относительно контекста
-    # environment: # Закомментируйте или удалите, если используете вебхук напрямую
-    #   # --- ВАЖНО: Замените 'your_actual_token' на реальный токен Bitrix24 ---
-    #   - BITRIX24_URL=https://lk.tgmu.ru
-    #   - BITRIX24_TOKEN=your_actual_token
+    env_file:
+      - .env # Данные вебхука Bitrix24 (файл не коммитится в git!)
     expose: # Используем expose, так как контейнеры связаны через сеть compose
       - "8000"
     networks:
@@ -19,7 +17,8 @@ services:
       context: . # Контекст - текущая папка qr-checker-project
       dockerfile: Dockerfile.nginx # Используем отдельный Dockerfile для nginx
     ports:
-      - "8080:80" # Теперь 8080 снаружи -> 80 (HTTPS внутри nginx)
+      - "80:80"   # HTTP -> редирект 301 на HTTPS
+      - "443:443" # HTTPS
     depends_on:
       - backend
     networks:

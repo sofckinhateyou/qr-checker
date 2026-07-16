@@ -13,5 +13,5 @@ COPY cert.pem key.pem /etc/nginx/ssl/
 # Копируем статические файлы внутрь контейнера
 COPY static/ /usr/share/nginx/html/
 
-# Открываем порт 80 (внутри контейнера), который теперь будет HTTPS
-EXPOSE 80
+# Открываем порты: 80 (редирект на HTTPS) и 443 (HTTPS)
+EXPOSE 80 443

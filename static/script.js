@@ -1,6 +1,7 @@
 // --- Настройки ---
-// Указываем URL вашего бэкенда (контейнера)
-const BACKEND_API_BASE = "https://192.168.21.170:8080"; // Замените, если бэкенд запущен на другом порту или хосте
+// Используем относительный путь: запрос уходит на тот же хост/порт, откуда открыта страница.
+// nginx сам проксирует /validate на backend, поэтому привязки к IP и порту больше нет.
+const BACKEND_API_BASE = "";
 const VALIDATE_ENDPOINT = "/validate";
 
 // --- Вспомогательные функции (скопированы из Electron-кода, но без node.js специфики) ---
@@ -32,6 +33,9 @@ function parseScanToHash(raw) {
 }
 
 // --- Функции для работы с DOM ---
+// Чип может быть строкой или объектом { text: "...", scroll: true }.
+// scroll: true — чип рендерится как блок с ограниченной высотой и скролл-баром
+// (для длинных списков ФИО).
 function paint(state, title, sub, meta = []) {
   const $result = document.getElementById("result");
   $result.className = state;   // ok / warn / fail / neutral
@@ -40,7 +44,12 @@ function paint(state, title, sub, meta = []) {
     <div class="big">${title}</div>
     <div class="sub">${sub || ""}</div>
     <div class="meta ${state === 'ok' ? '' : 'dark'}">
-      ${meta.map(x => `<span class="chip">${x}</span>`).join("")}
+      ${meta.map(x => {
+        if (x && typeof x === "object") {
+          return `<span class="chip ${x.scroll ? "chip-scroll" : ""}">${x.text}</span>`;
+        }
+        return `<span class="chip">${x}</span>`;
+      }).join("")}
     </div>
   `;
 }
@@ -67,7 +76,8 @@ function buildPassChips(d) {
 
   // 1) КАТЕГОРИЯ / ИНИЦИАТОР
   if (innerPayload.whoPass) {
-    chips.push("👥 Категория: " + innerPayload.whoPass);
+    // Категория может содержать длинный список ФИО — выводим в скроллируемом блоке
+    chips.push({ text: "👥 Категория: " + innerPayload.whoPass, scroll: true });
   }
   if (innerPayload.initiator) {
     chips.push("👤 Инициатор: " + innerPayload.initiator);
@@ -88,7 +98,8 @@ function buildPassChips(d) {
   }
 
   if (holders.length > 0) {
-    chips.push("🎫 Кому выдан: " + holders.join(", "));
+    // Список получателей может быть очень длинным — выводим в скроллируемом блоке
+    chips.push({ text: "🎫 Кому выдан: " + holders.join(", "), scroll: true });
   }
 
   // 3) Остальные поля (из innerPayload)
@@ -216,6 +227,21 @@ async function validate(raw){
     drawKnownFail("NETWORK_ERROR");
     showRaw({ error: error.toString() });
   }
+
+  // Возвращаем фокус в поле ввода, чтобы следующий скан сразу попал в него
+  refocusInput();
+}
+
+// --- Поле ввода всегда активно ---
+// Сканер штрих-кодов эмулирует клавиатуру, поэтому поле ввода должно
+// держать фокус постоянно. Возвращаем фокус, если он ушёл.
+function refocusInput() {
+  const $input = document.getElementById("manualInput");
+  if (!$input) return;
+  // Не перехватываем фокус, пока работает сканирование камерой (поле скрыто)
+  if (window.QRScanner && window.QRScanner.scanning) return;
+  if ($input.style.display === "none") return;
+  $input.focus();
 }
 
 // --- Инициализация ---
@@ -235,6 +261,25 @@ document.addEventListener('DOMContentLoaded', (event) => {
 
   const $input = document.getElementById("manualInput");
   const $close = document.getElementById("closeBtn"); // Кнопка не используется, но можно оставить
+
+  // Кнопка "Обновить" — полная перезагрузка страницы
+  const $reload = document.getElementById("reloadBtn");
+  if ($reload) {
+    $reload.addEventListener("click", () => location.reload());
+  }
+
+  // --- Поле ввода всегда активно ---
+  // 1) Если фокус ушёл из поля (клик мимо, Tab и т.п.) — возвращаем его.
+  //    Небольшая задержка нужна, чтобы не мешать кликам по кнопкам и <details>.
+  $input.addEventListener("blur", () => {
+    setTimeout(refocusInput, 100);
+  });
+  // 2) При возврате на вкладку/окно — тоже возвращаем фокус.
+  window.addEventListener("focus", refocusInput);
+  // 3) Клик в любом месте страницы — фокус обратно в поле.
+  document.addEventListener("click", () => {
+    setTimeout(refocusInput, 100);
+  });
 
   $input.addEventListener("keydown", (e)=>{
     if (e.key === "Enter"){

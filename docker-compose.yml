@@ -1,0 +1,24 @@
+
+services:
+  qr-frontend-test:
+    image: nginx:alpine
+    container_name: qr-checker-frontend-test
+
+    ports:
+      - "8081:80"
+
+    volumes:
+      - ./static:/usr/share/nginx/html:ro
+      - ./nginx-test.conf:/etc/nginx/nginx.conf:ro
+      - ./cert.pem:/etc/nginx/ssl/cert.pem:ro
+      - ./key.pem:/etc/nginx/ssl/key.pem:ro
+
+    networks:
+      - qr_net
+
+    restart: unless-stopped
+
+networks:
+  qr_net:
+    external: true
+    name: qr-checker-project_qr_net

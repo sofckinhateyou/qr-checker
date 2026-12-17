@@ -1,0 +1,30 @@
+
+# Secrets and SSL certificates
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Test environment secrets
+.env.*
+!.env.example
+*.pem
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Node dependencies
+node_modules/
+
+# GitHub Actions Runner
+actions-runner/

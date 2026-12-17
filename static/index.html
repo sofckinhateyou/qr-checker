@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#17365d" />
+  <title>QR_Checker — контроль пропусков</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="state-neutral">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">QR</div>
+      <div>
+        <div id="title">QR_Checker</div>
+        <div class="brand-caption">Система контроля пропусков</div>
+      </div>
+    </div>
+    <div class="topbar-note"><span class="status-dot"></span> Рабочее место сотрудника</div>
+  </header>
+
+  <main class="page">
+    <section class="page-heading">
+      <div>
+        <div class="eyebrow">КОНТРОЛЬ ДОСТУПА</div>
+        <h1>Проверка пропуска</h1>
+        <p>Отсканируйте QR-код или введите код пропуска вручную.</p>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Проверка QR-кода">
+      <div class="scanner-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Сканирование</h2>
+            <p>Используйте камеру устройства или ручной ввод.</p>
+          </div>
+          <span class="panel-index">01</span>
+        </div>
+
+        <div class="camera-area">
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <div class="scan-frame" aria-hidden="true">
+              <span class="corner top-left"></span><span class="corner top-right"></span>
+              <span class="corner bottom-left"></span><span class="corner bottom-right"></span>
+              <span class="scan-symbol">QR</span>
+            </div>
+            <strong>Камера не запущена</strong>
+            <span>Нажмите «Запустить сканирование»</span>
+          </div>
+          <video id="video" playsinline style="display:none;"></video>
+          <canvas id="canvas" style="display:none;"></canvas>
+        </div>
+
+        <button id="startScannerBtn" class="button button-primary" type="button">
+          <span class="button-icon" aria-hidden="true">▣</span>
+          Запустить сканирование
+        </button>
+
+        <div class="section-divider"><span>ИЛИ ВВЕДИТЕ ДАННЫЕ ВРУЧНУЮ</span></div>
+        <label class="field-label" for="manualInput">Хэш или ссылка пропуска</label>
+        <div class="input-row">
+          <input id="manualInput" type="text"
+            placeholder="Введите хэш или отсканируйте QR-код"
+            autofocus autocomplete="off" spellcheck="false" />
+          <span class="enter-hint">Enter</span>
+        </div>
+        <div id="hint" class="field-hint">
+          Поддерживается 64-символьный hex-хэш или URL с параметром <code>hash</code>.
+        </div>
+      </div>
+
+      <section id="result" class="result-panel neutral" aria-live="polite">
+        <div class="result-topline">
+          <span class="result-label">РЕЗУЛЬТАТ ПРОВЕРКИ</span>
+          <span class="result-state" id="resultState">ОЖИДАНИЕ</span>
+        </div>
+        <div class="result-content">
+          <div class="result-symbol" id="resultSymbol" aria-hidden="true">…</div>
+          <div class="big">Ожидаю сканирование</div>
+          <div class="sub">Результат проверки появится здесь</div>
+        </div>
+        <div class="meta"></div>
+      </section>
+    </section>
+
+    <details class="technical-details">
+      <summary>Технические сведения</summary>
+      <div id="raw" class="raw"></div>
+    </details>
+  </main>
+
+  <footer>
+    <span>QR_Checker</span>
+    <span>Enter — проверить&nbsp;&nbsp;·&nbsp;&nbsp;Esc — сбросить результат&nbsp;&nbsp;·&nbsp;&nbsp;F11 — полный экран</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="qr-scanner.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
